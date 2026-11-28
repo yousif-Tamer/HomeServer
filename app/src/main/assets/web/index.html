@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeServer Portal | بوابة الخادم المنزلي</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+
+    <!-- شريط التنقل العلوي -->
+    <header class="top-nav">
+        <div class="nav-brand">
+            <div class="brand-logo">⚡</div>
+            <div class="brand-text">
+                <h1>HomeServer</h1>
+                <span class="badge live-badge" id="serverStatusBadge">متصل بالسيرفر</span>
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <button class="btn btn-secondary" id="btnEditPortalCode">
+                <span class="icon">🛠️</span>
+                <span>تعديل كود البوابة</span>
+            </button>
+            <div class="user-pill">
+                <span class="status-dot"></span>
+                <span id="clientIpDisplay">127.0.0.1</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-container">
+
+        <!-- 1. لوحة القيادة الحية (Live Telemetry Dashboard) -->
+        <section class="dashboard-section">
+            <div class="section-title">
+                <h2>لوحة القيادة الحية (Live Telemetry)</h2>
+                <span class="subtitle">بيانات استهلاك موارد الهاتف والجلسات عبر WebSocket الفوري</span>
+            </div>
+
+            <div class="metrics-grid">
+                <!-- بطاقة الجلسات -->
+                <div class="metric-card">
+                    <div class="metric-icon blue">👥</div>
+                    <div class="metric-data">
+                        <span class="metric-label">الجلسات النشطة</span>
+                        <h3 class="metric-value" id="valActiveSessions">--</h3>
+                    </div>
+                </div>
+
+                <!-- بطاقة استهلاك الذاكرة RAM -->
+                <div class="metric-card">
+                    <div class="metric-icon purple">🧠</div>
+                    <div class="metric-data">
+                        <div class="metric-header-row">
+                            <span class="metric-label">استهلاك الذاكرة (RAM)</span>
+                            <span class="metric-percent" id="valRamPercent">0%</span>
+                        </div>
+                        <h3 class="metric-value" id="valRamText">-- / -- MB</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill purple-fill" id="barRamFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقة استهلاك التخزين Storage -->
+                <div class="metric-card">
+                    <div class="metric-icon orange">💾</div>
+                    <div class="metric-data">
+                        <div class="metric-header-row">
+                            <span class="metric-label">سعة التخزين الحرة</span>
+                            <span class="metric-percent" id="valStoragePercent">0%</span>
+                        </div>
+                        <h3 class="metric-value" id="valStorageText">-- GB متوفرة</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill orange-fill" id="barStorageFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقة مدة التشغيل Uptime -->
+                <div class="metric-card">
+                    <div class="metric-icon green">⏱️</div>
+                    <div class="metric-data">
+                        <span class="metric-label">مدة تشغيل الخادم</span>
+                        <h3 class="metric-value" id="valUptime">00:00:00</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. شبكة المنصات السبعة (Modular Platforms Hub) -->
+        <section class="platforms-section">
+            <div class="section-title">
+                <h2>المنصات والتطبيقات المدمجة (7 Platforms)</h2>
+                <span class="subtitle">كل منصة تعمل بنظام Modularity مستقل بالكامل مع إمكانية التعديل الحي</span>
+            </div>
+
+            <div class="platforms-grid" id="platformsContainer">
+                <!-- يتم توليد كروت المنصات السبعة ديناميكياً بواسطة app.js -->
+            </div>
+        </section>
+
+        <!-- 3. منطقة تشغيل المنصة النشطة (Container View) -->
+        <section class="platform-stage-wrapper" id="platformStageWrapper" style="display: none;">
+            <div class="stage-header">
+                <div class="stage-title-group">
+                    <button class="btn btn-icon" id="btnCloseStage" title="إغلاق المنصة">✕</button>
+                    <h3 id="currentStageTitle">اسم المنصة</h3>
+                </div>
+                <div class="stage-actions">
+                    <button class="btn btn-secondary btn-sm" id="btnEditCurrentStageCode">
+                        <span class="icon">✏️</span> تعديل كود المنصة
+                    </button>
+                </div>
+            </div>
+            <div class="stage-body" id="stageMountPoint">
+                <!-- يتم حقن واجهة المنصة المحددة هنا -->
+            </div>
+        </section>
+
+        <!-- 4. سجل الأجهزة المتصلة المباشر (Audit Log) -->
+        <section class="connected-clients-section">
+            <div class="section-title">
+                <h2>الأجهزة المتصلة بالشبكة المحلية</h2>
+                <span class="subtitle">عناوين الـ IP للأجهزة المتصلة حالياً بالخادم المنزلي</span>
+            </div>
+            <div class="clients-list-card">
+                <ul class="clients-list" id="connectedIpsList">
+                    <li class="client-item empty-state">جاري قراءة سجل الشبكة...</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة محرر الكود الذكي المدمج (Smart Edit Code & Design Updater Modal) -->
+    <div class="editor-modal-backdrop" id="editorModal" style="display: none;">
+        <div class="editor-modal-container">
+
+            <div class="editor-header">
+                <div class="editor-title-group">
+                    <span class="editor-tag">Smart Editor</span>
+                    <h3 id="editorTargetTitle">تعديل: اسم المنصة</h3>
+                </div>
+                <button class="btn-close-modal" id="btnExitEditor">✕</button>
+            </div>
+
+            <!-- أشرطة التحكم بالاختيارات -->
+            <div class="editor-toolbar">
+                <div class="toolbar-group">
+                    <label for="selectEditorFile">الملف المطلوب:</label>
+                    <select id="selectEditorFile" class="custom-select">
+                        <option value="view.js">view.js (منطق البرمجة)</option>
+                        <option value="style.css">style.css (التصميم والأنماط)</option>
+                        <option value="manifest.json">manifest.json (بيانات المنصة)</option>
+                    </select>
+                </div>
+
+                <!-- أوضاع التحديث الثلاثة -->
+                <div class="toolbar-group mode-selector-group">
+                    <span class="mode-label">وضع التحديث:</span>
+                    <div class="radio-pill-group">
+                        <label class="radio-pill">
+                            <input type="radio" name="editorMode" value="DESIGN_ONLY">
+                            <span>🎨 التصميم فقط (CSS)</span>
+                        </label>
+                        <label class="radio-pill">
+                            <input type="radio" name="editorMode" value="SMART_PATCH" checked>
+                            <span>🧩 رقعة ذكية (Patch)</span>
+                        </label>
+                        <label class="radio-pill">
+                            <input type="radio" name="editorMode" value="FULL_REPLACE">
+                            <span>⚡ استبدال كامل</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- حقل الاستهداف الذكي للـ Patch -->
+            <div class="patch-target-box" id="patchTargetBox">
+                <div class="patch-header">
+                    <span>المقطع أو الدالة المستهدفة للاستبدال (Patch Target Pattern):</span>
+                    <small>اتركه فارغاً لإلحاق الكود في نهاية الملف مباشرة</small>
+                </div>
+                <input type="text" id="inputPatchTarget" class="code-input" placeholder="مثال: function renderHeader() { ... }">
+            </div>
+
+            <!-- مساحة محرر الكود -->
+            <div class="editor-workspace">
+                <div class="editor-line-numbers" id="lineNumbers"></div>
+                <textarea id="codeTextarea" class="code-editor-area" spellcheck="false" placeholder="جاري تحميل الكود من السيرفر..."></textarea>
+            </div>
+
+            <!-- شريط الحالة والأزرار -->
+            <div class="editor-footer">
+                <div class="footer-status">
+                    <span id="editorStatusMessage" class="status-idle">جاهز</span>
+                    <span id="lastBackupIdTag" class="backup-tag" style="display: none;">آخر نسخة: None</span>
+                </div>
+                <div class="footer-actions">
+                    <button class="btn btn-warning btn-sm" id="btnRollbackAction" title="استرجاع الحالة السابقة للملف">
+                        <span>⏮️</span> تراجع (Rollback)
+                    </button>
+                    <button class="btn btn-secondary btn-sm" id="btnReloadFile">
+                        <span>🔄</span> إعادة تحميل
+                    </button>
+                    <button class="btn btn-primary" id="btnApplyCodeUpdate">
+                        <span>💾</span> تطبيق وحفظ الكود فوراً
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- نافذة التنبيهات المنبثقة (Toast System) -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
